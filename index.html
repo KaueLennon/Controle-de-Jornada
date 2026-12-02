@@ -61,6 +61,16 @@
       --tema-texto: #f5d98a;
     }
 
+    /* Natal: vermelho com toques de dourado */
+    body[data-tema="natal"] {
+      --tema-claro: #ffd27a;
+      --tema-escuro: #ff4655;
+      --tema-botao: #d81f30;
+      --tema-hover: #f03a4a;
+      --tema-rgb: 255, 90, 100;
+      --tema-texto: #ffb4ba;
+    }
+
     body {
       font-family: Arial, sans-serif;
       background-image: linear-gradient(45deg, cyan, #2869EB);
@@ -96,10 +106,133 @@
     .fundos [data-tema="amarelo"],  .temas [data-tema="amarelo"]  { background-image: linear-gradient(45deg, #f5e8b8, #c9a24e); }
     .temas [data-tema="azul"] { background-image: linear-gradient(45deg, cyan, #2869EB); }
 
+    .fundos [data-tema="natal"] {
+      background-image:
+        radial-gradient(ellipse at 50% -10%, rgba(255, 210, 130, 0.35), transparent 55%),
+        radial-gradient(ellipse at 10% 100%, rgba(60, 0, 10, 0.6), transparent 60%),
+        linear-gradient(160deg, #6d0a16 0%, #a3121f 40%, #c81e2c 65%, #7a0c18 100%);
+    }
+
+    .temas [data-tema="natal"] {
+      background-image: linear-gradient(45deg, #7a0c18, #e0303f);
+      font-size: 11px;
+      line-height: 1;
+    }
+
     body[data-tema="rosa"] .fundos [data-tema="rosa"],
     body[data-tema="verde"] .fundos [data-tema="verde"],
     body[data-tema="vermelho"] .fundos [data-tema="vermelho"],
-    body[data-tema="amarelo"] .fundos [data-tema="amarelo"] { opacity: 1; }
+    body[data-tema="amarelo"] .fundos [data-tema="amarelo"],
+    body[data-tema="natal"] .fundos [data-tema="natal"] { opacity: 1; }
+
+    /* ---------- Efeitos de Natal: pisca-pisca no topo e neve caindo ---------- */
+    .luzes,
+    #neve {
+      position: fixed;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    #neve { inset: 0; }
+    .luzes { top: 0; left: 0; right: 0; height: 60px; }
+    .luzes svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+    body[data-tema="natal"] .luzes,
+    body[data-tema="natal"] #neve { opacity: 1; }
+
+    .lampada {
+      position: absolute;
+      width: 11px;
+      height: 17px;
+      margin-left: -5.5px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: var(--cor);
+      box-shadow: 0 0 10px 2px var(--cor);
+      transform: rotate(var(--giro));
+      transform-origin: top center;
+      animation: piscarLuz var(--dur) ease-in-out var(--atraso) infinite;
+    }
+
+    .lampada::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 2.5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: #26332a;
+    }
+
+    @keyframes piscarLuz {
+      0%, 100% { opacity: 1; filter: brightness(1.15); }
+      50% { opacity: 0.35; filter: brightness(0.6); }
+    }
+
+    body[data-tema="natal"] .grade { padding-top: 100px; } /* espaço para o pisca-pisca e o gorro */
+
+    body[data-tema="natal"] .tela-hora,
+    body[data-tema="natal"] .cartao-resultado {
+      box-shadow: 0 0 0 1px rgba(255, 210, 130, 0.25), 0 0 25px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Gorro de Natal na borda central do cartão principal */
+    .tela-hora { position: relative; }
+
+    .gorro {
+      display: none;
+      position: absolute;
+      top: -64px;
+      left: 50%;
+      width: 118px;
+      z-index: 2;
+      pointer-events: none;
+      transform: translateX(-50%) rotate(-8deg);
+      transform-origin: bottom center;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    body[data-tema="natal"] .gorro { display: block; }
+
+    /* Papai Noel com o trenó atravessando o fundo de tempos em tempos */
+    .papai-noel {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      z-index: -1;
+      pointer-events: none;
+      color: rgba(35, 0, 8, 0.55);
+      animation: voarTreno 30s linear 3s infinite;
+      transform: translate(-340px, 30vh);
+    }
+
+    body[data-tema="natal"] .papai-noel { display: block; }
+
+    .papai-noel svg { display: block; width: 100%; animation: balancarTreno 1.4s ease-in-out infinite alternate; }
+    .papai-noel .brilho { fill: #ffd98a; animation: piscar 1s ease-in-out infinite; }
+    .papai-noel .brilho:nth-child(2n) { animation-delay: -0.5s; }
+
+    @keyframes voarTreno {
+      0% { transform: translate(-340px, 34vh) rotate(-5deg); }
+      45%, 100% { transform: translate(calc(100vw + 40px), 6vh) rotate(-5deg); }
+    }
+
+    @keyframes balancarTreno {
+      from { transform: translateY(-4px); }
+      to { transform: translateY(4px); }
+    }
+
+    @media (max-width: 520px) {
+      .papai-noel { width: 200px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .papai-noel { display: none !important; }
+    }
 
     /* Botão 🎨 fixo no canto; as cores aparecem ao lado dele ao clicar */
     .temas {
@@ -779,15 +912,59 @@
 </head>
 <body>
   <div class="fundos" aria-hidden="true">
-    <span data-tema="rosa"></span><span data-tema="verde"></span><span data-tema="vermelho"></span><span data-tema="amarelo"></span>
+    <span data-tema="rosa"></span><span data-tema="verde"></span><span data-tema="vermelho"></span><span data-tema="amarelo"></span><span data-tema="natal"></span>
   </div>
   <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="neve" aria-hidden="true"></canvas>
+  <div class="luzes" id="luzes" aria-hidden="true"></div>
+
+  <!-- Papai Noel e as renas (silhueta), com um rastro de brilhos -->
+  <div class="papai-noel" aria-hidden="true">
+    <svg viewBox="0 0 320 90" fill="currentColor">
+      <defs>
+        <g id="rena">
+          <ellipse cx="0" cy="0" rx="17" ry="7"/>
+          <path d="M12 -3 L22 -16 L28 -14 L18 1 Z"/>
+          <ellipse cx="28" cy="-17" rx="6.5" ry="4"/>
+          <path d="M25 -20 l-3 -9 M23.5 -26 l-5 -2 M29 -21 l2 -9 M30 -27 l4 -3 M-16 -2 l-6 -4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M-11 3 l-11 8 M-7 4 l-6 11 M9 4 l9 9 M12 3 l12 4" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+        </g>
+      </defs>
+      <g>
+        <circle class="brilho" cx="8" cy="60" r="1.6"/>
+        <circle class="brilho" cx="20" cy="55" r="2.2"/>
+        <circle class="brilho" cx="31" cy="63" r="1.4"/>
+        <circle class="brilho" cx="40" cy="57" r="2"/>
+        <circle class="brilho" cx="50" cy="62" r="1.5"/>
+      </g>
+      <!-- trenó -->
+      <path d="M58 66 Q 60 75 72 75 L 140 75 Q 152 75 157 62" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M80 62 L 78 74 M 132 62 L 134 74" stroke="currentColor" stroke-width="2.5"/>
+      <path d="M66 42 L 140 42 Q 150 42 152 52 L 150 62 L 76 62 Q 64 62 64 52 Z"/>
+      <path d="M66 44 Q 55 31 63 24 Q 70 21 72 30" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <!-- saco de presentes -->
+      <ellipse cx="82" cy="34" rx="13" ry="12"/>
+      <path d="M78 23 l4 -6 l4 6 Z"/>
+      <!-- Papai Noel -->
+      <ellipse cx="106" cy="34" rx="15" ry="13"/>
+      <circle cx="113" cy="18" r="7"/>
+      <path d="M107 14 Q 113 0 125 4 L 123 8 Q 117 6 119 14 Z"/>
+      <circle cx="126" cy="5" r="2.6"/>
+      <path d="M113 31 L 134 39" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <!-- rédeas e renas -->
+      <path d="M134 40 Q 180 30 223 25 M 223 25 Q 260 16 290 14" stroke="currentColor" stroke-width="1.2" fill="none"/>
+      <use href="#rena" x="200" y="42"/>
+      <use href="#rena" x="265" y="31"/>
+    </svg>
+  </div>
+
   <canvas id="confete" aria-hidden="true"></canvas>
 
   <nav class="temas" id="temas" aria-label="Tema de cores">
     <button class="temas-botao" id="botaoTemas" aria-expanded="false" aria-controls="temasOpcoes" title="Tema de cores">🎨</button>
     <div class="temas-opcoes" id="temasOpcoes" hidden>
-    <button data-tema="azul" title="Azul" aria-label="Tema azul" aria-pressed="true"></button>
+    <button data-tema="natal" title="Natal" aria-label="Tema de Natal" aria-pressed="true">🎄</button>
+    <button data-tema="azul" title="Azul" aria-label="Tema azul" aria-pressed="false"></button>
     <button data-tema="rosa" title="Rosa" aria-label="Tema rosa" aria-pressed="false"></button>
     <button data-tema="verde" title="Verde" aria-label="Tema verde" aria-pressed="false"></button>
     <button data-tema="vermelho" title="Vermelho" aria-label="Tema vermelho" aria-pressed="false"></button>
@@ -798,6 +975,22 @@
   <main class="grade">
     <!-- Cartão original -->
     <div class="tela-hora" id="cartaoForm">
+      <!-- Gorro de Natal (só aparece no tema de Natal) -->
+      <svg class="gorro" viewBox="0 0 140 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="gGorro" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff4b4b"/><stop offset="1" stop-color="#a50f1c"/>
+          </linearGradient>
+          <radialGradient id="gPelo" cx="0.4" cy="0.35" r="0.8">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe3ea"/>
+          </radialGradient>
+        </defs>
+        <path d="M22 72 C 30 34, 62 10, 96 14 C 112 16, 124 26, 122 44 C 114 34, 104 32, 96 36 C 106 48, 112 60, 116 72 Z" fill="url(#gGorro)"/>
+        <path d="M40 60 C 48 38, 70 22, 94 22" stroke="rgba(255, 255, 255, 0.2)" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <rect x="12" y="64" width="116" height="24" rx="12" fill="url(#gPelo)"/>
+        <circle cx="122" cy="46" r="11" fill="url(#gPelo)"/>
+      </svg>
+
       <div class="modos" role="group" aria-label="Modo de exibição">
         <button id="modoNovo" aria-pressed="true">✨ Novo</button>
         <button id="modoClassico" aria-pressed="false">📋 Clássico</button>
@@ -933,7 +1126,8 @@
     const AVISO_LIMITE = 10;    // minutos antes da saída limite para avisar
     const HORAS_LIMPEZA = [3, 23]; // horários salvos são apagados todo dia às 3h e às 23h (em ordem crescente)
     const CHAVE = "controle-jornada";
-    const CHAVE_TEMA = "controle-jornada-tema";
+    const CHAVE_TEMA = "controle-jornada-tema-escolhido"; // gravado só quando a pessoa escolhe uma cor
+    const TEMA_PADRAO = "natal";
     const CIRCUNFERENCIA = 2 * Math.PI * 86;
 
     const $ = id => document.getElementById(id);
@@ -1301,7 +1495,7 @@
     function atualizar() {
       const agora = new Date();
 
-      $("relogio").innerHTML = `🕐 <b>${agora.toLocaleTimeString("pt-BR")}</b> · ${agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}`;
+      $("relogio").innerHTML = `${document.body.dataset.tema === "natal" ? "🎄" : "🕐"} <b>${agora.toLocaleTimeString("pt-BR")}</b> · ${agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}`;
 
       if (!jornada) return;
 
@@ -1679,18 +1873,132 @@
       if (e.key === "Escape") mostrarOpcoesTema(false);
     });
 
-    function aplicarTema(tema) {
+    // salvar: true só quando a pessoa clica numa cor; quem nunca escolheu fica no tema padrão (Natal)
+    function aplicarTema(tema, salvar) {
       const valido = [...botoesTema].some(b => b.dataset.tema === tema);
-      if (!valido) tema = "azul";
+      if (!valido) tema = TEMA_PADRAO;
 
       document.body.dataset.tema = tema;
       botoesTema.forEach(b => b.setAttribute("aria-pressed", b.dataset.tema === tema));
-      try { localStorage.setItem(CHAVE_TEMA, tema); } catch (e) { /* armazenamento indisponível */ }
+      if (salvar) {
+        try { localStorage.setItem(CHAVE_TEMA, tema); } catch (e) { /* armazenamento indisponível */ }
+      }
+      controlarEfeitosNatal();
     }
 
-    botoesTema.forEach(b => b.addEventListener("click", () => aplicarTema(b.dataset.tema)));
+    botoesTema.forEach(b => b.addEventListener("click", () => aplicarTema(b.dataset.tema, true)));
 
-    try { aplicarTema(localStorage.getItem(CHAVE_TEMA)); } catch (e) { aplicarTema("azul"); }
+    // ---------- Efeitos de Natal ----------
+    const canvasNeve = $("neve");
+    const ctxNeve = canvasNeve.getContext("2d");
+    let flocos = [];
+    let animacaoNeve = null;
+
+    // Cordão de luzes em "ondas" no topo da tela, com uma lâmpada no meio de cada onda
+    function montarLuzes() {
+      const largura = innerWidth;
+      const quantidade = Math.max(6, Math.round(largura / 56));
+      const passo = largura / quantidade;
+      const cores = ["#ff4d5e", "#ffd34d", "#4dff8a", "#4dc3ff", "#ff8ad8"];
+      let fio = "M 0 8";
+      let lampadas = "";
+
+      for (let i = 0; i < quantidade; i++) {
+        const meio = i * passo + passo / 2;
+        fio += ` Q ${meio} 30 ${(i + 1) * passo} 8`;
+        lampadas += `<span class="lampada" style="left:${meio}px;top:19px;--cor:${cores[i % cores.length]};` +
+          `--dur:${(1.2 + Math.random() * 1.6).toFixed(2)}s;--atraso:${(-Math.random() * 2).toFixed(2)}s;` +
+          `--giro:${(Math.random() * 16 - 8).toFixed(1)}deg"></span>`;
+      }
+
+      $("luzes").innerHTML =
+        `<svg viewBox="0 0 ${largura} 60" preserveAspectRatio="none"><path d="${fio}" fill="none" stroke="rgba(10, 25, 15, 0.75)" stroke-width="2"/></svg>` +
+        lampadas;
+    }
+
+    function novoFloco(espalhar) {
+      const raio = Math.random() * 2.6 + 0.8;
+      return {
+        x: Math.random() * innerWidth,
+        y: espalhar ? Math.random() * innerHeight : -10,
+        raio,
+        velocidade: raio * 0.35 + 0.2,
+        fase: Math.random() * Math.PI * 2,
+        alfa: Math.random() * 0.5 + 0.4
+      };
+    }
+
+    function prepararNeve() {
+      const dpr = window.devicePixelRatio || 1;
+      canvasNeve.width = innerWidth * dpr;
+      canvasNeve.height = innerHeight * dpr;
+      ctxNeve.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const quantidade = Math.min(140, Math.round(innerWidth * innerHeight / 11000));
+      flocos = Array.from({ length: quantidade }, () => novoFloco(true));
+    }
+
+    function desenharNeve(mover) {
+      ctxNeve.clearRect(0, 0, innerWidth, innerHeight);
+      ctxNeve.fillStyle = "#fff";
+      flocos.forEach(f => {
+        if (mover) {
+          f.y += f.velocidade;
+          f.fase += 0.01;
+          f.x += Math.sin(f.fase) * 0.4;
+          if (f.y > innerHeight + 10) Object.assign(f, novoFloco(false));
+        }
+        ctxNeve.globalAlpha = f.alfa;
+        ctxNeve.beginPath();
+        ctxNeve.arc(f.x, f.y, f.raio, 0, Math.PI * 2);
+        ctxNeve.fill();
+      });
+      ctxNeve.globalAlpha = 1;
+    }
+
+    function animarNeve() {
+      desenharNeve(true);
+      animacaoNeve = requestAnimationFrame(animarNeve);
+    }
+
+    // Liga a neve e o pisca-pisca só no tema de Natal (neve parada para quem prefere menos movimento)
+    function controlarEfeitosNatal() {
+      cancelAnimationFrame(animacaoNeve);
+      animacaoNeve = null;
+
+      if (document.body.dataset.tema !== "natal") {
+        ctxNeve.clearRect(0, 0, innerWidth, innerHeight);
+        return;
+      }
+
+      if (!flocos.length) prepararNeve();
+      if (!$("luzes").innerHTML) montarLuzes();
+      if (semMovimento()) desenharNeve(false);
+      else animarNeve();
+    }
+
+    window.addEventListener("resize", () => {
+      clearTimeout(controlarEfeitosNatal.timer);
+      controlarEfeitosNatal.timer = setTimeout(() => {
+        flocos = [];
+        $("luzes").innerHTML = "";
+        controlarEfeitosNatal();
+      }, 200);
+    });
+
+    let temaSalvo = null;
+    try {
+      temaSalvo = localStorage.getItem(CHAVE_TEMA);
+      localStorage.removeItem("controle-jornada-tema"); // chave antiga, que gravava "azul" para todos
+    } catch (e) { /* armazenamento indisponível */ }
+    aplicarTema(temaSalvo);
+
+    // Saudação de boas festas na primeira visita com o tema de Natal
+    try {
+      if (document.body.dataset.tema === "natal" && !localStorage.getItem("controle-jornada-saudacao-natal")) {
+        localStorage.setItem("controle-jornada-saudacao-natal", "1");
+        setTimeout(() => mostrarToast("🎄 Boas festas! Tema de Natal ativado — troque a cor no 🎨 se preferir."), 1200);
+      }
+    } catch (e) { /* armazenamento indisponível */ }
 
     // ---------- Página oculta (#DSV) ----------
     function aplicarJornada() {
