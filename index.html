@@ -178,23 +178,27 @@
       box-shadow: 0 0 0 1px rgba(255, 210, 130, 0.25), 0 0 25px rgba(0, 0, 0, 0.5);
     }
 
-    /* Gorro de Natal na borda central do cartão principal */
+    /* Gorro de Natal na ponta superior esquerda do cartão principal */
     .tela-hora { position: relative; }
 
     .gorro {
       display: none;
       position: absolute;
-      top: -64px;
-      left: 50%;
+      top: -52px;
+      left: -42px;
       width: 118px;
       z-index: 2;
       pointer-events: none;
-      transform: translateX(-50%) rotate(-8deg);
-      transform-origin: bottom center;
+      transform: rotate(-28deg); /* "pendurado" na ponta superior esquerda do cartão */
+      transform-origin: center;
       filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
     }
 
     body[data-tema="natal"] .gorro { display: block; }
+
+    @media (max-width: 520px) {
+      .gorro { left: -14px; width: 96px; } /* no celular o cartão encosta na lateral da tela */
+    }
 
     /* Papai Noel com o trenó atravessando o fundo de tempos em tempos */
     .papai-noel {
