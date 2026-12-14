@@ -391,6 +391,22 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Aviso de que as regras já seguem a escala 5x2 */
+    .aviso-jornada {
+      display: inline-block;
+      margin: -12px 0 10px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      color: var(--tema-texto);
+      background-color: rgba(var(--tema-rgb), 0.14);
+      border: 1px solid rgba(var(--tema-rgb), 0.4);
+      cursor: help;
+    }
+
+    .aviso-jornada b { color: white; }
+    body.modo-classico .aviso-jornada { margin-top: -18px; }
+
     label {
       display: block;
       text-align: left;
@@ -1003,6 +1019,10 @@
       <h1>Controle Jornada</h1>
       <div class="relogio so-novo" id="relogio"></div>
 
+      <div class="aviso-jornada" title="A partir de 14/12: jornada com 1h de intervalo e hora extra limitada a 1h36 (máximo de 10h de trabalho no dia).">
+        🆕 Jornada atualizada (escala 5x2): <b id="avisoJornadaHoras">8h24</b> · HE até <b>1h36</b>
+      </div>
+
       <label for="colagem">Colar horários (opcional)</label>
       <input type="text" id="colagem" placeholder="Ex: 07:53  11:21  13:10" autocomplete="off">
 
@@ -1083,7 +1103,7 @@
         <div class="tile surgir" style="--i:4">
           <span>Saída limite</span>
           <strong id="tLimite">--:--</strong>
-          <small id="tLimiteNota">+1h12 de tolerância</small>
+          <small id="tLimiteNota">+1h36 de tolerância</small>
         </div>
       </div>
 
@@ -1107,14 +1127,14 @@
         </li>
         <li class="regra surgir" style="--i:9" id="regraFim">
           <span class="ico">✓</span>
-          <div><strong>Fim de jornada</strong><small>Hora extra não pode passar de 1h12</small></div>
+          <div><strong>Fim de jornada</strong><small>Hora extra não pode passar de 1h36</small></div>
           <span class="selo">OK</span>
         </li>
       </ul>
 
       <p class="regras-rodape">
-        Jornada de <b id="textoJornada">8h48</b> + intervalo de <b>1h</b>. Intervalo menor que 1h antecipa a saída.
-        Tolerância de <b>1h12</b> de hora extra até a saída limite.
+        Jornada de <b id="textoJornada">8h24</b> + intervalo de <b>1h</b>. Intervalo menor que 1h antecipa a saída.
+        Tolerância de <b>1h36</b> de hora extra até a saída limite (máximo de 10h de trabalho no dia).
       </p>
     </section>
   </main>
@@ -1122,11 +1142,11 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script>
-    // Jornada (trabalho + 1h de intervalo). A página oculta "index.html#DSV" usa 8h38.
-    const JORNADA_PADRAO = 588; // 9h48: 8h48 de trabalho + 1h de intervalo
-    const JORNADA_DSV = 578;    // 9h38: 8h38 de trabalho + 1h de intervalo
+    // Jornada (trabalho + 1h de intervalo). A página oculta "index.html#DSV" usa 10min a menos.
+    const JORNADA_PADRAO = 564; // 9h24: 8h24 de trabalho + 1h de intervalo (escala 5x2, desde 14/12)
+    const JORNADA_DSV = JORNADA_PADRAO - 10; // 9h14: 8h14 de trabalho + 1h de intervalo
     let JORNADA_TOTAL = JORNADA_PADRAO;
-    const TOLERANCIA_HE = 72;   // 1h12 de hora extra permitida
+    const TOLERANCIA_HE = 96;   // 1h36 de hora extra permitida (limite de 10h de trabalho no dia)
     const AVISO_LIMITE = 10;    // minutos antes da saída limite para avisar
     const HORAS_LIMPEZA = [3, 23]; // horários salvos são apagados todo dia às 3h e às 23h (em ordem crescente)
     const CHAVE = "controle-jornada";
@@ -1302,7 +1322,7 @@
         <hr>
         <p><b><span class="info-circle" title="O Intervalo não pode iniciar com menos de 3h de Jornada">i</span> Inconsistência de Início Intervalo: </b><span style="color:${corInicio}">${inconsistenciaInicioIntervalo}</span></p>
         <p><b><span class="info-circle" title="O Intervalo não pode ser maior que 3h">i</span> Inconsistência de Intervalo: </b><span style="color:${corIntervalo}">${inconsistenciaIntervalo}</span></p>
-        <p><b><span class="info-circle" title="Hora Extra acima de 1h12">i</span> Inconsistência Fim de Jornada: </b><span style="color:${corFimJornada}">${inconsistenciaFimJornada}</span></p>
+        <p><b><span class="info-circle" title="Hora Extra acima de 1h36">i</span> Inconsistência Fim de Jornada: </b><span style="color:${corFimJornada}">${inconsistenciaFimJornada}</span></p>
       `;
     }
 
@@ -1366,7 +1386,7 @@
       $("tSaida").textContent = Converter_Para_Hora(saidaPlanejada);
       $("tSaidaNota").textContent = saidaPlanejada >= 1440 ? "Fim da jornada · dia seguinte" : "Fim da jornada";
       $("tLimite").textContent = Converter_Para_Hora(saidaLimite);
-      $("tLimiteNota").textContent = saidaLimite >= 1440 ? "+1h12 · dia seguinte" : "+1h12 de tolerância";
+      $("tLimiteNota").textContent = saidaLimite >= 1440 ? "+1h36 · dia seguinte" : "+1h36 de tolerância";
 
       const inconsistenciaInicioIntervalo = almocoInicioMin - entradaMin < 180;
       const inconsistenciaIntervalo = intervaloReal < 30 || intervaloReal > 180;
@@ -2008,6 +2028,7 @@
     function aplicarJornada() {
       JORNADA_TOTAL = location.hash.toUpperCase() === "#DSV" ? JORNADA_DSV : JORNADA_PADRAO;
       $("textoJornada").textContent = Formatar_Duracao(JORNADA_TOTAL - 60);
+      $("avisoJornadaHoras").textContent = Formatar_Duracao(JORNADA_TOTAL - 60);
     }
 
     // Trocar o endereço com a página aberta recalcula com a jornada correspondente
